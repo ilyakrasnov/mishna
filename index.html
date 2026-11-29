@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>משניות</title>
+<meta name="description" content="לימוד משנה יומי עם הסבר, ברטנורא ומעקב התקדמות. עובד גם בלי רשת.">
+<meta name="theme-color" content="#14233B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="משניות">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="view" tabindex="-1"></main>
+<nav id="tabs" aria-label="ניווט ראשי">
+  <a href="#today" data-tab="today">היום</a>
+  <a href="#lib" data-tab="lib">ספרייה</a>
+  <a href="#progress" data-tab="progress">התקדמות</a>
+  <a href="#prefs" data-tab="prefs">הגדרות</a>
+</nav>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="siyum" aria-labelledby="siyum-title">
+  <div class="cover">
+    <p class="cover-kicker">סיום מסכת</p>
+    <h2 id="siyum-title"></h2>
+    <p id="siyum-sub"></p>
+    <button type="button" class="btn btn-gilt" data-close>המשך</button>
+  </div>
+</dialog>
+
+<dialog id="confirm" class="sheet" aria-labelledby="confirm-title">
+  <h2 id="confirm-title"></h2>
+  <p id="confirm-text"></p>
+  <div class="sheet-actions">
+    <button type="button" class="btn" data-close>ביטול</button>
+    <button type="button" class="btn btn-danger" id="confirm-ok"></button>
+  </div>
+</dialog>
+
+<dialog id="backup" class="sheet" aria-labelledby="backup-title">
+  <h2 id="backup-title"></h2>
+  <p id="backup-text"></p>
+  <textarea id="backup-data" dir="ltr" rows="6" spellcheck="false" aria-labelledby="backup-title"></textarea>
+  <label class="file" id="backup-file-row">או לבחור קובץ גיבוי <input type="file" id="backup-file" accept="application/json,.json"></label>
+  <p id="backup-msg" role="status"></p>
+  <div class="sheet-actions">
+    <button type="button" class="btn" data-close>סגירה</button>
+    <button type="button" class="btn btn-primary" id="backup-ok"></button>
+  </div>
+</dialog>
+
+<script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "משניות",
+  "short_name": "משניות",
+  "description": "לימוד משנה יומי עם הסבר, ברטנורא ומעקב התקדמות. עובד גם בלי רשת.",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14233B",
+  "theme_color": "#14233B",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
