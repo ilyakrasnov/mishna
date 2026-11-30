@@ -1,7 +1,8 @@
 # משניות (Mishnayot)
 
 An offline-first web app for learning Mishnah daily: the full vocalized text of all 63 masechtot,
-Bartenura, plain-Hebrew explanations (Berakhot so far), the Mishna Yomit schedule, personal plans,
+Bartenura, plain-Hebrew explanations (Berakhot and all of Seder Tahorot so far), the Mishna Yomit
+schedule, personal plans,
 and progress tracking that stays on the device.
 
 Plain static files. No build step, no dependencies, no server, no accounts.

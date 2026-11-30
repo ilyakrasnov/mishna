@@ -1,7 +1,7 @@
 /* Mishnayot — no build step, no dependencies. Everything user-specific lives in localStorage. */
 'use strict';
 
-const BUILD = 4;   // shown in Settings so a stale copy is easy to spot
+const BUILD = 5;   // shown in Settings so a stale copy is easy to spot
 const FRAMED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -310,7 +310,7 @@ function renderToday() {
       <p>${learned ? `למדת ${num(learned)} מתוך ${num(TOTAL)} משניות` : 'עוד לא סימנת משניות שלמדת'}
         <small>${run ? `רצף של ${daysLabel(run)}` : 'סמנו "למדתי" בסוף כל משנה כדי לעקוב אחרי ההתקדמות'}</small></p>
       <p>${planLine}</p>
-      ${EXPLAINED.size ? `<a href="#m-${[...EXPLAINED][0]}-1">משניות עם הסבר בעברית פשוטה <span>מסכת ${[...EXPLAINED].map(id => byId.get(id).he).join(', ')}</span></a>` : ''}
+      ${EXPLAINED.size ? `<a href="#lib">הסבר בעברית פשוטה <span>${EXPLAINED.size === 1 ? `מסכת ${byId.get([...EXPLAINED][0]).he}` : `${EXPLAINED.size} מסכתות`}</span><small>מסומנות בספרייה במילים "עם הסבר"</small></a>` : ''}
     </div>`;
   view.onclick = e => {
     const step = e.target.closest('[data-step]');
