@@ -1,7 +1,8 @@
 /* Mishnayot — no build step, no dependencies. Everything user-specific lives in localStorage. */
 'use strict';
 
-const BUILD = 5;   // shown in Settings so a stale copy is easy to spot
+const BUILD = 6;
+const EINK = /\bKindle\b/i.test(navigator.userAgent);   // e-ink readers get the black-on-white theme by default   // shown in Settings so a stale copy is easy to spot
 const FRAMED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -148,7 +149,7 @@ function normalize(raw) {
   const prefs = raw.prefs || {};
   if (typeof prefs.size === 'number') s.prefs.size = Math.min(1.6, Math.max(0.85, prefs.size));
   for (const k of ['bart', 'explain', 'rest']) if (typeof prefs[k] === 'boolean') s.prefs[k] = prefs[k];
-  if (['auto', 'light', 'dark'].includes(prefs.theme)) s.prefs.theme = prefs.theme;
+  if (['auto', 'light', 'dark', 'eink'].includes(prefs.theme)) s.prefs.theme = prefs.theme;
   return s;
 }
 
@@ -569,7 +570,7 @@ function renderPrefs() {
     <section class="card">
       <h2>תצוגה</h2>
       <div class="fields"><label>מראה <select id="theme">
-        <option value="auto">לפי המכשיר</option><option value="light">בהיר</option><option value="dark">כהה</option></select></label></div>
+        <option value="auto">לפי המכשיר</option><option value="light">בהיר</option><option value="dark">כהה</option><option value="eink">דיו אלקטרוני (קינדל)</option></select></label></div>
     </section>
     <section class="card">
       <h2>שימוש בלי רשת</h2>
@@ -742,7 +743,8 @@ async function startOffline() {
 function applyPrefs(prefs = S.prefs) {
   const root = document.documentElement;
   root.style.setProperty('--rs', prefs.size || 1);
-  if (prefs.theme === 'light' || prefs.theme === 'dark') root.dataset.theme = prefs.theme; else delete root.dataset.theme;
+  const theme = ['light', 'dark', 'eink'].includes(prefs.theme) ? prefs.theme : EINK ? 'eink' : '';
+  if (theme) root.dataset.theme = theme; else delete root.dataset.theme;
 }
 
 function route() {
@@ -764,7 +766,7 @@ function route() {
 
 async function boot() {
   const saved = readSaved();
-  if (saved && saved.prefs) applyPrefs(saved.prefs);   // theme and text size before first paint
+  applyPrefs((saved && saved.prefs) || {});   // theme and text size before first paint
   try {
     const res = await fetch('data/index.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error(res.status);
