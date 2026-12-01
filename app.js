@@ -1,7 +1,7 @@
 /* Mishnayot — no build step, no dependencies. Everything user-specific lives in localStorage. */
 'use strict';
 
-const BUILD = 6;
+const BUILD = 7;
 const EINK = /\bKindle\b/i.test(navigator.userAgent);   // e-ink readers get the black-on-white theme by default   // shown in Settings so a stale copy is easy to spot
 const FRAMED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 
@@ -74,31 +74,55 @@ function gem(n) {
   return s.length > 1 ? s.slice(0, -1) + '״' + s.slice(-1) : s + '׳';
 }
 
-let hebFmt = null, hebFmtEn = null;
-function hebDate(d, withYear = false) {
-  try {
-    hebFmt = hebFmt || new Intl.DateTimeFormat('he-u-ca-hebrew-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
-    const parts = hebFmt.formatToParts(d), get = t => parts.find(p => p.type === t).value;
-    const base = `${gem(+get('day'))} ב${get('month')}`;
-    return withYear ? `${base} ${gem(+get('year') % 1000)}` : base;
-  } catch { return d.toLocaleDateString('he-IL'); }
+/* Hebrew calendar, computed here so dates never depend on the browser's locale data
+   (some browsers, the Kindle's among them, silently fall back to the civil calendar). */
+const HEB_MONTHS = ['תשרי', 'חשוון', 'כסלו', 'טבת', 'שבט', 'אדר', 'ניסן', 'אייר', 'סיוון', 'תמוז', 'אב', 'אלול'];
+const HEB_MONTHS_LEAP = [...HEB_MONTHS.slice(0, 5), 'אדר א׳', 'אדר ב׳', ...HEB_MONTHS.slice(6)];
+const WEEKDAYS = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'שבת'];
+const CIVIL_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+const HEB_EPOCH = -2092590;   // shifts the molad arithmetic below onto dayNum (days since 1 Jan 1970)
+
+function hebElapsed(y) {      // days from the calendar's epoch to the molad-based start of year y
+  const months = Math.floor((235 * y - 234) / 19);
+  const parts = 12084 + 13753 * months;
+  let day = months * 29 + Math.floor(parts / 25920);
+  if ((3 * (day + 1)) % 7 < 3) day++;
+  return day;
 }
-const weekday = d => d.toLocaleDateString('he-IL', { weekday: 'long' });
+const roshCache = new Map();
+function roshHashana(y) {     // dayNum of 1 Tishrei, after the postponement rules
+  if (!roshCache.has(y)) {
+    const prev = hebElapsed(y - 1), cur = hebElapsed(y), next = hebElapsed(y + 1);
+    roshCache.set(y, HEB_EPOCH + cur + (next - cur === 356 ? 2 : cur - prev === 382 ? 1 : 0));
+  }
+  return roshCache.get(y);
+}
+/** dayNum -> { y, month (Hebrew name), d } */
+function toHebrew(day) {
+  let y = dayToDate(day).getFullYear() + 3760;
+  while (roshHashana(y + 1) <= day) y++;
+  while (roshHashana(y) > day) y--;
+  const len = roshHashana(y + 1) - roshHashana(y), leap = (7 * y + 1) % 19 < 7;
+  const lengths = [30, len % 10 === 5 ? 30 : 29, len % 10 === 3 ? 29 : 30, 29, 30].concat(leap ? [30] : [], [29, 30, 29, 30, 29, 30, 29]);
+  let d = day - roshHashana(y), i = 0;
+  while (d >= lengths[i]) d -= lengths[i++];
+  return { y, month: (leap ? HEB_MONTHS_LEAP : HEB_MONTHS)[i], d: d + 1 };
+}
+function hebDate(d, withYear = false) {
+  const h = toHebrew(dayNum(d));
+  return `${gem(h.d)} ב${h.month}` + (withYear ? ` ה׳${gem(h.y % 1000)}` : '');
+}
+const civilDate = d => `${d.getDate()} ב${CIVIL_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+const weekday = d => WEEKDAYS[d.getDay()];
 const daysLabel = n => n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : `${num(n)} ימים`;
 
 /** Shabbat and Yom Tov (Israel calendar): days that should not break a streak. */
-const YOM_TOV = new Set(['Tishri 1', 'Tishri 2', 'Tishri 10', 'Tishri 15', 'Tishri 22', 'Nisan 15', 'Nisan 21', 'Sivan 6']);
+const YOM_TOV = new Set(['תשרי 1', 'תשרי 2', 'תשרי 10', 'תשרי 15', 'תשרי 22', 'ניסן 15', 'ניסן 21', 'סיוון 6']);
 const restCache = new Map();
 function isRest(day) {
   if (!restCache.has(day)) {
-    const d = dayToDate(day);
-    let rest = d.getDay() === 6;
-    if (!rest) try {
-      hebFmtEn = hebFmtEn || new Intl.DateTimeFormat('en-u-ca-hebrew-nu-latn', { day: 'numeric', month: 'long' });
-      const parts = hebFmtEn.formatToParts(d), get = t => parts.find(p => p.type === t).value;
-      rest = YOM_TOV.has(`${get('month')} ${get('day')}`);
-    } catch { /* no Hebrew calendar in this browser: Shabbat only */ }
-    restCache.set(day, rest);
+    const h = toHebrew(day);
+    restCache.set(day, dayToDate(day).getDay() === 6 || YOM_TOV.has(`${h.month} ${h.d}`));
   }
   return restCache.get(day);
 }
@@ -293,7 +317,7 @@ function renderToday() {
   const behind = personal ? 0 : missed().length;
   view.innerHTML = `
     <section class="cover" aria-label="הלימוד היומי">
-      <p class="cover-date">${weekday(date)}, ${hebDate(date, true)}</p>
+      <p class="cover-date"><span>${weekday(date)}, ${hebDate(date, true)}</span><span class="cover-civil">${civilDate(date)}</span></p>
       <p class="cover-kicker">${esc(kicker)}</p>
       <h1 class="cover-title">${esc(title)}</h1>
       <p class="cover-sub">${esc(sub)}</p>

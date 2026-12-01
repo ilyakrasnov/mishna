@@ -111,7 +111,9 @@ h1, h2, h3, p { margin: 0; }
 }
 .cover::before { top: .45rem; right: .45rem; bottom: .45rem; left: .45rem; border-radius: 3px; }
 .cover::after { top: .75rem; right: .75rem; bottom: .75rem; left: .75rem; border-radius: 2px; opacity: .55; }
-.cover-date { font-size: .9375rem; color: var(--gilt); }
+.cover-date { font-size: 1rem; line-height: 1.45; color: var(--gilt); direction: rtl; text-align: center; }
+.cover-date span { display: block; unicode-bidi: isolate; }
+.cover-civil { font-size: .875rem; color: var(--binding-ink); opacity: .85; }
 .cover-kicker { font-family: var(--sefer); font-size: 1.125rem; margin-top: .9rem; opacity: .9; }
 .cover-title {
   font-family: var(--sefer); font-weight: 700; color: var(--gilt);
